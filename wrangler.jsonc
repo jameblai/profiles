@@ -1,7 +1,15 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "tanstack-start-app",
+  "name": "profiles",
   "compatibility_date": "2025-09-02",
   "compatibility_flags": ["nodejs_compat"],
   "main": "@tanstack/react-start/server-entry",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "profiles-db",
+      "database_id": "cb1d1cf6-dc73-40f3-86cb-8c0a84fc9a05",
+      "migrations_dir": "./drizzle",
+    },
+  ],
 }

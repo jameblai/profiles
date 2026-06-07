@@ -1,0 +1,5 @@
+# Copy to .dev.vars for local development:
+# cp .dev.vars.example .dev.vars
+#
+# Generate a secret with: openssl rand -base64 32
+BETTER_AUTH_SECRET=replace-with-a-random-secret-at-least-32-chars
