@@ -1,13 +1,9 @@
 import { getRouteApi, redirect } from '@tanstack/react-router'
 
 import { ProfileForm } from '#/components/profile-form'
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card'
+import { ProfileImagesEditor } from '#/components/profile-images-editor'
+import { UsernameForm } from '#/components/username-form'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { getSession } from '#/lib/auth.functions'
 import { getMyProfile } from '#/lib/profile.functions'
 import { legacySocialValueToUrl } from '#/lib/social-url'
@@ -29,38 +25,32 @@ export const profileEditRouteOptions = {
 export function ProfileEditPage() {
   const { profile, user } = routeApi.useLoaderData()
   const username = user.username ?? user.displayUsername
-
-  if (!username) {
-    return (
-      <div className="mx-auto w-full max-w-2xl px-4 py-8">
-        <Card className="w-full">
-          <CardHeader>
-            <CardTitle>Username required</CardTitle>
-            <CardDescription>
-              Your account does not have a username yet. Contact support to
-              resolve this.
-            </CardDescription>
-          </CardHeader>
-        </Card>
-      </div>
-    )
-  }
+  const gradientUsername = username ?? user.name
 
   return (
-    <div className="mx-auto w-full max-w-2xl px-4 py-8">
+    <div className="container max-w-2xl py-8">
       <Card className="w-full">
         <CardHeader>
           <CardTitle>
-            {profile ? 'Edit your profile' : 'Create your profile'}
+            {profile ? 'Edit your profile' : 'Set up your profile'}
           </CardTitle>
-          <CardDescription>
-            {profile
-              ? `Update your public page at /${username}.`
-              : `Set up your public page at /${username}.`}
-          </CardDescription>
         </CardHeader>
         <CardContent>
+          <UsernameForm
+            key={user.username ?? 'no-username'}
+            currentUsername={user.username ?? null}
+          />
           <ProfileForm
+            afterAbout={
+              <ProfileImagesEditor
+                username={gradientUsername}
+                name={user.name}
+                sources={{
+                  avatar: user.image,
+                  banner: profile?.bannerImage ?? null,
+                }}
+              />
+            }
             initialValues={{
               description: profile?.bio ?? '',
               socials:

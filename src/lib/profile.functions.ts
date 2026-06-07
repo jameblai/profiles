@@ -11,6 +11,13 @@ const usernameParamSchema = z.object({
   username: z.string().min(1),
 })
 
+async function getAuthUser(userId: string) {
+  const db = createDb()
+  return db.query.user.findFirst({
+    where: eq(user.id, userId),
+  })
+}
+
 async function getProfileBundleByUserId(userId: string) {
   const db = createDb()
 
@@ -48,6 +55,7 @@ export const getMyProfile = createServerFn({ method: 'GET' }).handler(
   async () => {
     const session = await requireSession()
     const profile = await getProfileBundleByUserId(session.user.id)
+    const authUser = await getAuthUser(session.user.id)
 
     return {
       profile,
@@ -56,6 +64,7 @@ export const getMyProfile = createServerFn({ method: 'GET' }).handler(
         name: session.user.name,
         username: session.user.username,
         displayUsername: session.user.displayUsername,
+        image: authUser?.image ?? null,
       },
     }
   },
@@ -73,10 +82,12 @@ export const getProfileByUsername = createServerFn({ method: 'GET' })
     return {
       id: profile.id,
       description: profile.bio,
+      bannerImage: profile.bannerImage,
       user: {
         name: profile.user.name,
         username: profile.user.username,
         displayUsername: profile.user.displayUsername,
+        image: profile.user.image,
       },
       socials: profile.socials.map((social) => ({
         platform: social.platform,

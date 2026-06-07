@@ -12,6 +12,7 @@ export const profiles = sqliteTable('profiles', {
     .unique()
     .references(() => user.id, { onDelete: 'cascade' }),
   bio: text('bio'),
+  bannerImage: text('banner_image'),
   createdAt: integer('created_at', { mode: 'timestamp' })
     .notNull()
     .default(sql`(unixepoch())`),

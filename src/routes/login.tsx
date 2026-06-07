@@ -14,13 +14,11 @@ export const Route = createFileRoute('/login')({ component: LoginPage })
 
 function LoginPage() {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-8">
+    <div className="container flex max-w-md flex-1 flex-col justify-center py-8">
       <Card className="w-full">
         <CardHeader>
-          <CardTitle>Sign in</CardTitle>
-          <CardDescription>
-            Welcome back. Enter your email and password.
-          </CardDescription>
+          <CardTitle>Welcome back</CardTitle>
+          <CardDescription>Sign in to edit your profile.</CardDescription>
         </CardHeader>
         <CardContent>
           <LoginForm />

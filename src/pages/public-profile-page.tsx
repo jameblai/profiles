@@ -1,7 +1,9 @@
 import { getRouteApi, Link, notFound } from '@tanstack/react-router'
-import { ExternalLink } from 'lucide-react'
+import { ExternalLink, User } from 'lucide-react'
 
+import { ProfileBanner } from '#/components/profile-banner'
 import { SocialIcon, getSocialPlatformTitle } from '#/components/social-icon'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { buttonVariants } from '@/components/ui/button'
 import {
   Card,
@@ -13,10 +15,14 @@ import {
 import { cn } from '@/lib/utils'
 import { getProfileByUsername } from '#/lib/profile.functions'
 import type { SocialPlatform } from '#/lib/social-url'
+import { getUserInitials } from '#/lib/user-initials'
 
-const routeApi = getRouteApi('/$username')
+const routeApi = getRouteApi('/u/$username')
 
 export const publicProfileRouteOptions = {
+  staticData: {
+    layout: 'minimal',
+  },
   loader: async ({ params }: { params: { username: string } }) => {
     const profile = await getProfileByUsername({
       data: { username: params.username },
@@ -35,11 +41,29 @@ export function PublicProfilePage() {
   const profile = routeApi.useLoaderData()
   const displayUsername =
     profile.user.displayUsername ?? profile.user.username ?? ''
+  const gradientUsername = profile.user.username ?? displayUsername
+  const initials = getUserInitials(profile.user.name)
 
   return (
-    <section className="mx-auto flex w-full max-w-lg flex-col items-center px-4 py-12">
-      <Card className="w-full">
-        <CardHeader className="text-center">
+    <section className="container flex max-w-lg flex-col items-center">
+      <Card className="w-full overflow-hidden pt-0">
+        <ProfileBanner
+          bannerImage={profile.bannerImage}
+          username={gradientUsername}
+        />
+
+        <div className="-mt-12 flex justify-center">
+          <Avatar className="size-24 ring-4 ring-background">
+            {profile.user.image ? (
+              <AvatarImage src={profile.user.image} alt="" />
+            ) : null}
+            <AvatarFallback className="text-xl font-semibold">
+              {initials ? initials : <User className="size-10" aria-hidden />}
+            </AvatarFallback>
+          </Avatar>
+        </div>
+
+        <CardHeader className="pt-4 text-center">
           <CardTitle className="text-2xl">{profile.user.name}</CardTitle>
           {displayUsername ? (
             <CardDescription>@{displayUsername}</CardDescription>
@@ -101,7 +125,7 @@ export function PublicProfilePage() {
       </Card>
 
       <Link to="/" className={cn(buttonVariants({ variant: 'link' }), 'mt-6')}>
-        Create your own profile
+        Make your own profile
       </Link>
     </section>
   )

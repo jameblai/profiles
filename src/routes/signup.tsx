@@ -14,13 +14,11 @@ export const Route = createFileRoute('/signup')({ component: SignupPage })
 
 function SignupPage() {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-8">
+    <div className="container flex max-w-md flex-1 flex-col justify-center py-8">
       <Card className="w-full">
         <CardHeader>
-          <CardTitle>Create account</CardTitle>
-          <CardDescription>
-            Sign up with your email and password.
-          </CardDescription>
+          <CardTitle>Get started</CardTitle>
+          <CardDescription>Create your profile in a few steps.</CardDescription>
         </CardHeader>
         <CardContent>
           <SignupForm />

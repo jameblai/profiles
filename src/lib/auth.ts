@@ -25,7 +25,14 @@ export function createAuth(baseURL: string) {
     emailAndPassword: {
       enabled: true,
     },
-    plugins: [username(), tanstackStartCookies()],
+    plugins: [
+      username({
+        minUsernameLength: 3,
+        maxUsernameLength: 30,
+        usernameValidator: (value) => /^[a-z0-9_-]+$/.test(value),
+      }),
+      tanstackStartCookies(),
+    ],
   })
 }
 

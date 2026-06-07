@@ -4,6 +4,7 @@ import {
   Outlet,
   Scripts,
   createRootRoute,
+  useMatches,
 } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
 import { TanStackDevtools } from '@tanstack/react-devtools'
@@ -11,9 +12,9 @@ import { TanStackDevtools } from '@tanstack/react-devtools'
 import appCss from '../styles.css?url'
 
 import { buttonVariants } from '@/components/ui/button'
+import { UserMenu } from '#/components/user-menu'
 import { cn } from '@/lib/utils'
 import { getSession } from '#/lib/auth.functions'
-import { authClient } from '#/lib/auth-client'
 
 export const Route = createRootRoute({
   beforeLoad: async () => {
@@ -46,16 +47,32 @@ export const Route = createRootRoute({
 
 function RootLayout() {
   const { session } = Route.useRouteContext()
+  const matches = useMatches()
+  const isMinimalLayout = matches.some(
+    (match) =>
+      'layout' in match.staticData && match.staticData.layout === 'minimal',
+  )
 
-  async function handleSignOut() {
-    await authClient.signOut()
-    window.location.href = '/'
+  if (isMinimalLayout) {
+    return (
+      <main className="flex min-h-dvh w-full items-center justify-center">
+        <Outlet />
+      </main>
+    )
   }
 
+  return <AppShell session={session} />
+}
+
+function AppShell({
+  session,
+}: {
+  session: Awaited<ReturnType<typeof getSession>>
+}) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="h-16 shrink-0 border-b border-border bg-background">
-        <div className="mx-auto flex h-full max-w-5xl items-center justify-between px-4">
+      <header className="h-18 shrink-0 border-b border-border bg-background">
+        <div className="container flex h-full max-w-5xl items-center justify-between">
           <Link
             to="/"
             className="text-lg font-semibold tracking-tight text-foreground"
@@ -65,33 +82,12 @@ function RootLayout() {
 
           <nav className="flex items-center gap-4 text-sm">
             {session?.user ? (
-              <>
-                <Link
-                  to="/profile/edit"
-                  className="font-medium text-muted-foreground hover:text-foreground"
-                >
-                  Edit profile
-                </Link>
-                {session.user.username ? (
-                  <Link
-                    to="/$username"
-                    params={{ username: session.user.username }}
-                    className="font-medium text-muted-foreground hover:text-foreground"
-                  >
-                    @{session.user.username}
-                  </Link>
-                ) : null}
-                <span className="text-muted-foreground">
-                  {session.user.name}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => void handleSignOut()}
-                  className="font-medium text-foreground underline"
-                >
-                  Sign out
-                </button>
-              </>
+              <UserMenu
+                name={session.user.name}
+                image={session.user.image}
+                username={session.user.username}
+                displayUsername={session.user.displayUsername}
+              />
             ) : (
               <>
                 <Link

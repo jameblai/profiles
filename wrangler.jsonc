@@ -12,4 +12,10 @@
       "migrations_dir": "./drizzle",
     },
   ],
+  "r2_buckets": [
+    {
+      "binding": "MEDIA",
+      "bucket_name": "profiles-media",
+    },
+  ],
 }

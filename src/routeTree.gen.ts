@@ -11,10 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as UsernameRouteImport } from './routes/$username'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as UUsernameRouteImport } from './routes/u/$username'
 import { Route as ProfileEditRouteImport } from './routes/profile/edit'
+import { Route as ApiUploadsBannerRouteImport } from './routes/api/uploads/banner'
+import { Route as ApiUploadsAvatarRouteImport } from './routes/api/uploads/avatar'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiImagesUsersUserIdTypeRouteImport } from './routes/api/images/users/$userId/$type'
 
 const SignupRoute = SignupRouteImport.update({
   id: '/signup',
@@ -26,14 +29,14 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
-const UsernameRoute = UsernameRouteImport.update({
-  id: '/$username',
-  path: '/$username',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const UUsernameRoute = UUsernameRouteImport.update({
+  id: '/u/$username',
+  path: '/u/$username',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileEditRoute = ProfileEditRouteImport.update({
@@ -41,71 +44,108 @@ const ProfileEditRoute = ProfileEditRouteImport.update({
   path: '/profile/edit',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiUploadsBannerRoute = ApiUploadsBannerRouteImport.update({
+  id: '/api/uploads/banner',
+  path: '/api/uploads/banner',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiUploadsAvatarRoute = ApiUploadsAvatarRouteImport.update({
+  id: '/api/uploads/avatar',
+  path: '/api/uploads/avatar',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiImagesUsersUserIdTypeRoute =
+  ApiImagesUsersUserIdTypeRouteImport.update({
+    id: '/api/images/users/$userId/$type',
+    path: '/api/images/users/$userId/$type',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/$username': typeof UsernameRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/profile/edit': typeof ProfileEditRoute
+  '/u/$username': typeof UUsernameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/uploads/avatar': typeof ApiUploadsAvatarRoute
+  '/api/uploads/banner': typeof ApiUploadsBannerRoute
+  '/api/images/users/$userId/$type': typeof ApiImagesUsersUserIdTypeRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/$username': typeof UsernameRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/profile/edit': typeof ProfileEditRoute
+  '/u/$username': typeof UUsernameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/uploads/avatar': typeof ApiUploadsAvatarRoute
+  '/api/uploads/banner': typeof ApiUploadsBannerRoute
+  '/api/images/users/$userId/$type': typeof ApiImagesUsersUserIdTypeRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/$username': typeof UsernameRoute
   '/login': typeof LoginRoute
   '/signup': typeof SignupRoute
   '/profile/edit': typeof ProfileEditRoute
+  '/u/$username': typeof UUsernameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/uploads/avatar': typeof ApiUploadsAvatarRoute
+  '/api/uploads/banner': typeof ApiUploadsBannerRoute
+  '/api/images/users/$userId/$type': typeof ApiImagesUsersUserIdTypeRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/$username'
     | '/login'
     | '/signup'
     | '/profile/edit'
+    | '/u/$username'
     | '/api/auth/$'
+    | '/api/uploads/avatar'
+    | '/api/uploads/banner'
+    | '/api/images/users/$userId/$type'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/$username'
     | '/login'
     | '/signup'
     | '/profile/edit'
+    | '/u/$username'
     | '/api/auth/$'
+    | '/api/uploads/avatar'
+    | '/api/uploads/banner'
+    | '/api/images/users/$userId/$type'
   id:
     | '__root__'
     | '/'
-    | '/$username'
     | '/login'
     | '/signup'
     | '/profile/edit'
+    | '/u/$username'
     | '/api/auth/$'
+    | '/api/uploads/avatar'
+    | '/api/uploads/banner'
+    | '/api/images/users/$userId/$type'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  UsernameRoute: typeof UsernameRoute
   LoginRoute: typeof LoginRoute
   SignupRoute: typeof SignupRoute
   ProfileEditRoute: typeof ProfileEditRoute
+  UUsernameRoute: typeof UUsernameRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiUploadsAvatarRoute: typeof ApiUploadsAvatarRoute
+  ApiUploadsBannerRoute: typeof ApiUploadsBannerRoute
+  ApiImagesUsersUserIdTypeRoute: typeof ApiImagesUsersUserIdTypeRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -124,18 +164,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/$username': {
-      id: '/$username'
-      path: '/$username'
-      fullPath: '/$username'
-      preLoaderRoute: typeof UsernameRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/': {
       id: '/'
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/u/$username': {
+      id: '/u/$username'
+      path: '/u/$username'
+      fullPath: '/u/$username'
+      preLoaderRoute: typeof UUsernameRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile/edit': {
@@ -145,6 +185,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileEditRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/uploads/banner': {
+      id: '/api/uploads/banner'
+      path: '/api/uploads/banner'
+      fullPath: '/api/uploads/banner'
+      preLoaderRoute: typeof ApiUploadsBannerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/uploads/avatar': {
+      id: '/api/uploads/avatar'
+      path: '/api/uploads/avatar'
+      fullPath: '/api/uploads/avatar'
+      preLoaderRoute: typeof ApiUploadsAvatarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -152,16 +206,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/images/users/$userId/$type': {
+      id: '/api/images/users/$userId/$type'
+      path: '/api/images/users/$userId/$type'
+      fullPath: '/api/images/users/$userId/$type'
+      preLoaderRoute: typeof ApiImagesUsersUserIdTypeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  UsernameRoute: UsernameRoute,
   LoginRoute: LoginRoute,
   SignupRoute: SignupRoute,
   ProfileEditRoute: ProfileEditRoute,
+  UUsernameRoute: UUsernameRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiUploadsAvatarRoute: ApiUploadsAvatarRoute,
+  ApiUploadsBannerRoute: ApiUploadsBannerRoute,
+  ApiImagesUsersUserIdTypeRoute: ApiImagesUsersUserIdTypeRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

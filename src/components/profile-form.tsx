@@ -1,6 +1,7 @@
 import { useForm } from '@tanstack/react-form'
 import { ChevronDown, ChevronUp, Link2, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 
 import { SocialIcon } from '#/components/social-icon'
 import { Button } from '@/components/ui/button'
@@ -25,9 +26,14 @@ import { cleanSocialUrl, previewSocialPlatform } from '#/lib/social-url'
 type ProfileFormProps = {
   initialValues: ProfileFormValues
   isNewProfile: boolean
+  afterAbout?: ReactNode
 }
 
-export function ProfileForm({ initialValues, isNewProfile }: ProfileFormProps) {
+export function ProfileForm({
+  initialValues,
+  isNewProfile,
+  afterAbout,
+}: ProfileFormProps) {
   const [serverError, setServerError] = useState<string | null>(null)
 
   const form = useForm({
@@ -42,7 +48,9 @@ export function ProfileForm({ initialValues, isNewProfile }: ProfileFormProps) {
         await saveProfile({ data: value })
       } catch (error) {
         setServerError(
-          error instanceof Error ? error.message : 'Failed to save profile.',
+          error instanceof Error
+            ? error.message
+            : "Couldn't save your changes.",
         )
       }
     },
@@ -64,9 +72,7 @@ export function ProfileForm({ initialValues, isNewProfile }: ProfileFormProps) {
 
             return (
               <Field data-invalid={isInvalid}>
-                <FieldLabel htmlFor="profile-description">
-                  Description
-                </FieldLabel>
+                <FieldLabel htmlFor="profile-description">About</FieldLabel>
                 <Textarea
                   id="profile-description"
                   name={field.name}
@@ -85,10 +91,13 @@ export function ProfileForm({ initialValues, isNewProfile }: ProfileFormProps) {
           }}
         />
 
+        {afterAbout}
+
         <FieldSet>
-          <FieldLegend>Social profiles</FieldLegend>
+          <FieldLegend>Social links</FieldLegend>
           <FieldDescription>
-            Paste a profile URL and we&apos;ll detect the platform.
+            Paste a link to Instagram, GitHub, X, or anywhere else you&apos;re
+            active.
           </FieldDescription>
 
           <form.Field
@@ -196,7 +205,7 @@ export function ProfileForm({ initialValues, isNewProfile }: ProfileFormProps) {
                   onClick={() => field.pushValue({ url: '' })}
                 >
                   <Plus data-icon="inline-start" />
-                  Add social profile
+                  Add social link
                 </Button>
               </div>
             )}
@@ -206,7 +215,7 @@ export function ProfileForm({ initialValues, isNewProfile }: ProfileFormProps) {
         <FieldSet>
           <FieldLegend>Links</FieldLegend>
           <FieldDescription>
-            Add links to your projects, store, newsletter, and more.
+            Add buttons to anything you want people to visit.
           </FieldDescription>
 
           <form.Field
@@ -255,7 +264,7 @@ export function ProfileForm({ initialValues, isNewProfile }: ProfileFormProps) {
 
                           return (
                             <Field data-invalid={isInvalid}>
-                              <FieldLabel>URL</FieldLabel>
+                              <FieldLabel>Link</FieldLabel>
                               <Input
                                 type="url"
                                 value={urlField.state.value}
@@ -341,8 +350,8 @@ export function ProfileForm({ initialValues, isNewProfile }: ProfileFormProps) {
               {isSubmitting
                 ? 'Saving...'
                 : isNewProfile
-                  ? 'Create profile'
-                  : 'Save profile'}
+                  ? 'Publish profile'
+                  : 'Save changes'}
             </Button>
           )}
         />

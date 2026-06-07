@@ -182,7 +182,7 @@ export function SignupForm() {
           selector={(state) => state.isSubmitting}
           children={(isSubmitting) => (
             <Button type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? 'Creating account...' : 'Create account'}
+              {isSubmitting ? 'Getting started...' : 'Get started'}
             </Button>
           )}
         />

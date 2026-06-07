@@ -8,19 +8,19 @@ export const Route = createFileRoute('/')({ component: Home })
 
 function Home() {
   return (
-    <section className="mx-auto w-full max-w-4xl px-4 py-16 md:py-24">
+    <section className="container max-w-4xl py-16 md:py-24">
       <h1 className="text-4xl font-semibold tracking-tight text-foreground md:text-5xl">
-        One profile for everything you share
+        Your links, one simple profile
       </h1>
 
       <p className="mt-4 text-lg text-muted-foreground">
-        Pick a username, add links and socials, and share a single page with
-        your audience.
+        Choose a name, add the links you care about, and share a single profile
+        with anyone.
       </p>
 
       <div className="mt-8 flex flex-wrap gap-3">
         <Link to="/signup" className={cn(buttonVariants({ size: 'lg' }))}>
-          Create your profile
+          Get started
         </Link>
         <Link
           to="/login"
@@ -33,18 +33,18 @@ function Home() {
       <ul className="mt-12 grid gap-4 sm:grid-cols-3">
         <Feature
           icon={Globe}
-          title="Custom username"
-          description="Get a URL like profiles.app/you"
+          title="A name that's yours"
+          description="Pick something memorable and easy to share"
         />
         <Feature
           icon={Link2}
-          title="Links & content"
-          description="Add projects, stores, and anything else"
+          title="All your links"
+          description="Projects, shops, newsletters — whatever matters to you"
         />
         <Feature
           icon={Share2}
-          title="Social profiles"
-          description="Connect Instagram, GitHub, and more"
+          title="Social links"
+          description="Connect Instagram, GitHub, and more in one tap"
         />
       </ul>
     </section>
