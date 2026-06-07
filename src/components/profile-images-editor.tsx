@@ -85,10 +85,10 @@ function ImageActionMenu({
         Change {displayName}
         <ChevronDown />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="w-max min-w-40">
         <DropdownMenuItem disabled={busy} onClick={onPickFile}>
           <Upload />
-          Upload new {displayName}
+          <span className="whitespace-nowrap">Upload new {displayName}</span>
         </DropdownMenuItem>
         <DropdownMenuItem
           variant="destructive"
