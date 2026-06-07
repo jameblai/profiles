@@ -24,6 +24,20 @@ type ShellUser = {
   displayUsername?: string | null
 }
 
+const themeInitScript = `
+(() => {
+  try {
+    const theme = window.localStorage.getItem('profiles-theme') || 'system'
+    const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches
+    const isDark = theme === 'dark' || (theme === 'system' && systemDark)
+
+    document.documentElement.classList.toggle('dark', isDark)
+    document.documentElement.style.colorScheme = isDark ? 'dark' : 'light'
+  } catch {
+  }
+})()
+`
+
 export const Route = createRootRoute({
   beforeLoad: async () => {
     const session = await getSession()
@@ -138,6 +152,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
       <head>
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <HeadContent />
       </head>
       <body>

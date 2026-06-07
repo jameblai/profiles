@@ -1,5 +1,13 @@
 import { Link } from '@tanstack/react-router'
-import { ExternalLink, LogOut, Pencil, User } from 'lucide-react'
+import {
+  ExternalLink,
+  LogOut,
+  Monitor,
+  Moon,
+  Pencil,
+  Sun,
+  User,
+} from 'lucide-react'
 
 import { Avatar, AvatarFallback, AvatarImage } from '#/components/ui/avatar'
 import {
@@ -8,9 +16,13 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '#/components/ui/dropdown-menu'
+import type { ThemePreference } from '#/lib/theme'
+import { useThemePreference } from '#/lib/theme'
 import { getUserInitials } from '#/lib/user-initials'
 import { cn } from '#/lib/utils'
 
@@ -29,12 +41,17 @@ export function UserMenu({
 }: UserMenuProps) {
   const handle = displayUsername ?? username
   const initials = getUserInitials(name)
+  const { theme, setTheme } = useThemePreference()
 
   async function handleSignOut() {
     const { authClient } = await import('#/lib/auth-client')
 
     await authClient.signOut()
     window.location.href = '/'
+  }
+
+  function handleThemeChange(value: unknown) {
+    setTheme(value as ThemePreference)
   }
 
   return (
@@ -93,6 +110,30 @@ export function UserMenu({
             <Pencil />
             Edit profile
           </DropdownMenuItem>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
+          <DropdownMenuLabel>Theme</DropdownMenuLabel>
+          <DropdownMenuRadioGroup
+            value={theme}
+            onValueChange={handleThemeChange}
+          >
+            <DropdownMenuRadioItem value="light">
+              <Sun />
+              Light
+            </DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="dark">
+              <Moon />
+              Dark
+            </DropdownMenuRadioItem>
+            <DropdownMenuRadioItem value="system">
+              <Monitor />
+              System
+            </DropdownMenuRadioItem>
+          </DropdownMenuRadioGroup>
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuGroup>
           <DropdownMenuItem onClick={() => void handleSignOut()}>
             <LogOut />
             Sign out
