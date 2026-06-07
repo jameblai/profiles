@@ -41,7 +41,7 @@ export function PublicProfilePage() {
         />
 
         <div className="-mt-12 flex justify-center">
-          <Avatar className="size-24 ring-4 ring-background">
+          <Avatar className="size-24 ring-4 ring-card">
             {profile.user.image ? (
               <AvatarImage src={profile.user.image} alt="" />
             ) : null}
