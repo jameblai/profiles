@@ -11,23 +11,23 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
-import { Button } from '@/components/ui/button'
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+} from '#/components/ui/alert-dialog'
+import { FormAlert } from '#/components/form-alert'
+import { FormTextField } from '#/components/form-text-field'
+import { Button } from '#/components/ui/button'
+import { FieldGroup } from '#/components/ui/field'
 import { authClient } from '#/lib/auth-client'
 import { usernameFormSchema } from '#/lib/profile/schemas'
 
 type UsernameFormProps = {
   currentUsername: string | null
+  hideFieldLabel?: boolean
 }
 
-export function UsernameForm({ currentUsername }: UsernameFormProps) {
+export function UsernameForm({
+  currentUsername,
+  hideFieldLabel = false,
+}: UsernameFormProps) {
   const router = useRouter()
   const [serverError, setServerError] = useState<string | null>(null)
   const [confirmOpen, setConfirmOpen] = useState(false)
@@ -62,75 +62,56 @@ export function UsernameForm({ currentUsername }: UsernameFormProps) {
     setServerError(null)
     setIsSaving(true)
 
-    await authClient.updateUser(
-      { username: nextUsername },
-      {
-        onSuccess: async () => {
-          setConfirmOpen(false)
-          setPendingUsername(null)
-          await router.invalidate()
-        },
-        onError: (ctx) => {
-          setServerError(ctx.error.message)
-        },
-      },
-    )
+    const { error } = await authClient.updateUser({
+      username: nextUsername,
+      displayUsername: nextUsername,
+    })
 
+    if (error) {
+      setServerError(error.message ?? "Couldn't save your username.")
+      setIsSaving(false)
+      return
+    }
+
+    setConfirmOpen(false)
+    setPendingUsername(null)
+    await authClient.getSession()
+    await router.invalidate()
     setIsSaving(false)
   }
 
   return (
     <>
       <form
-        className="mb-8"
         onSubmit={(event) => {
           event.preventDefault()
           void form.handleSubmit()
         }}
       >
         <FieldGroup>
-          <form.Field
-            name="username"
-            children={(field) => {
-              const isInvalid =
-                field.state.meta.isTouched && !field.state.meta.isValid
+          <form.Field name="username">
+            {(field) => (
+              <FormTextField
+                field={field}
+                id="profile-username"
+                label="Username"
+                hideLabel={hideFieldLabel}
+                autoComplete="username"
+                placeholder="yourname"
+                onChange={(value) => field.handleChange(value.toLowerCase())}
+              />
+            )}
+          </form.Field>
 
-              return (
-                <Field data-invalid={isInvalid}>
-                  <FieldLabel htmlFor="profile-username">Username</FieldLabel>
-                  <Input
-                    id="profile-username"
-                    name={field.name}
-                    type="text"
-                    value={field.state.value}
-                    onBlur={field.handleBlur}
-                    onChange={(event) =>
-                      field.handleChange(event.target.value.toLowerCase())
-                    }
-                    aria-invalid={isInvalid}
-                    autoComplete="username"
-                    placeholder="yourname"
-                  />
-                  {isInvalid ? (
-                    <FieldError errors={field.state.meta.errors} />
-                  ) : null}
-                </Field>
-              )
-            }}
-          />
-
-          {serverError ? (
-            <p className="text-sm text-destructive" role="alert">
-              {serverError}
-            </p>
-          ) : null}
+          {serverError ? <FormAlert message={serverError} /> : null}
 
           <form.Subscribe
             selector={(state) => ({
               isSubmitting: state.isSubmitting,
               username: state.values.username,
             })}
-            children={({ isSubmitting, username }) => (
+          >
+            {({ isSubmitting, username }) => (
               <Button
                 type="submit"
                 disabled={
@@ -139,10 +120,10 @@ export function UsernameForm({ currentUsername }: UsernameFormProps) {
                   username.trim() === (currentUsername ?? '')
                 }
               >
-                {currentUsername ? 'Save' : 'Continue'}
+                {currentUsername ? 'Save username' : 'Continue'}
               </Button>
             )}
-          />
+          </form.Subscribe>
         </FieldGroup>
       </form>
 
@@ -166,6 +147,7 @@ export function UsernameForm({ currentUsername }: UsernameFormProps) {
           <AlertDialogFooter>
             <AlertDialogCancel disabled={isSaving}>Cancel</AlertDialogCancel>
             <AlertDialogAction
+              type="button"
               disabled={isSaving || !pendingUsername}
               onClick={() => {
                 if (pendingUsername) {

@@ -1,20 +1,16 @@
-async function hash(str: string): Promise<number> {
-  let sum = 0
-  const buffer = await crypto.subtle.digest(
-    'SHA-1',
-    new TextEncoder().encode(str),
-  )
+function hashString(str: string): number {
+  let hash = 0
 
-  for (const n of new Uint8Array(buffer)) {
-    sum += n
+  for (const char of str) {
+    hash = (hash << 5) - hash + char.charCodeAt(0)
+    hash |= 0
   }
 
-  return sum
+  return Math.abs(hash)
 }
 
-async function hue(str: string): Promise<number> {
-  const n = await hash(str)
-  return n % 360
+function hue(str: string): number {
+  return hashString(str) % 360
 }
 
 function hslToRgb(h: number, s: number, l: number): [number, number, number] {
@@ -66,10 +62,8 @@ export type ProfileGradient = {
   toColor: string
 }
 
-export async function generateGradient(
-  username: string,
-): Promise<ProfileGradient> {
-  const h = await hue(username)
+export function generateGradient(username: string): ProfileGradient {
+  const h = hue(username)
   const fromColor = rgbToHex(...hslToRgb(h, 95, 50))
   const toColor = rgbToHex(...hslToRgb((h + 120) % 360, 95, 50))
 

@@ -8,7 +8,7 @@ import {
   putUserImage,
   versionedImageUrl,
 } from '#/lib/r2-images'
-import type { ImageKind } from '#/lib/r2-images'
+import type { ImageKind } from '#/lib/image-constants'
 
 export async function saveUploadedProfileImage(
   userId: string,

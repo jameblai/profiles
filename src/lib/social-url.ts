@@ -8,6 +8,7 @@ export const SOCIAL_PLATFORMS = [
   'facebook',
   'twitch',
   'threads',
+  'discord',
 ] as const
 
 export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number]
@@ -31,6 +32,7 @@ const HOSTNAME_PLATFORM: Array<{
   },
   { hosts: ['twitch.tv'], platform: 'twitch' },
   { hosts: ['threads.net'], platform: 'threads' },
+  { hosts: ['discord.com', 'discordapp.com'], platform: 'discord' },
 ]
 
 export function normalizeHostname(hostname: string): string {
@@ -148,5 +150,7 @@ export function legacySocialValueToUrl(
       return cleanSocialUrl(`https://twitch.tv/${handle}`)
     case 'threads':
       return cleanSocialUrl(`https://threads.net/@${handle}`)
+    case 'discord':
+      return cleanSocialUrl(`https://discord.com/users/${handle}`)
   }
 }

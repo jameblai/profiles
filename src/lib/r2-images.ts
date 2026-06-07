@@ -1,18 +1,10 @@
 import { env } from 'cloudflare:workers'
 
-export type ImageKind = 'avatar' | 'banner'
+import { validateImageUpload } from '#/lib/image-constants'
+import type { ImageKind } from '#/lib/image-constants'
 
-const ALLOWED_IMAGE_TYPES = new Set([
-  'image/jpeg',
-  'image/png',
-  'image/webp',
-  'image/gif',
-])
-
-const MAX_IMAGE_BYTES: Record<ImageKind, number> = {
-  avatar: 5 * 1024 * 1024,
-  banner: 10 * 1024 * 1024,
-}
+export type { ImageKind } from '#/lib/image-constants'
+export { IMAGE_ACCEPT } from '#/lib/image-constants'
 
 export function imageObjectKey(userId: string, kind: ImageKind): string {
   return `users/${userId}/${kind}`
@@ -28,17 +20,6 @@ export function buildImageUrl(
 
 export function versionedImageUrl(url: string): string {
   return `${url}?v=${Date.now()}`
-}
-
-export function validateImageUpload(file: File, kind: ImageKind): void {
-  if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
-    throw new Error('Upload a JPEG, PNG, WebP, or GIF image.')
-  }
-
-  if (file.size > MAX_IMAGE_BYTES[kind]) {
-    const limitMb = MAX_IMAGE_BYTES[kind] / (1024 * 1024)
-    throw new Error(`Image must be ${limitMb}MB or smaller.`)
-  }
 }
 
 export async function putUserImage(

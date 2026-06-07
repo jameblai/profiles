@@ -1,8 +1,8 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { Globe, Link2, Share2 } from 'lucide-react'
 
-import { buttonVariants } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { buttonVariants } from '#/components/ui/button'
+import { cn } from '#/lib/utils'
 
 export const Route = createFileRoute('/')({ component: Home })
 

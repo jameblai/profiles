@@ -11,9 +11,11 @@ import { TanStackDevtools } from '@tanstack/react-devtools'
 
 import appCss from '../styles.css?url'
 
-import { buttonVariants } from '@/components/ui/button'
 import { UserMenu } from '#/components/user-menu'
-import { cn } from '@/lib/utils'
+import { buttonVariants } from '#/components/ui/button'
+import { useCurrentUser } from '#/hooks/use-current-user'
+import { NotFoundPage } from '#/pages/not-found-page'
+import { cn } from '#/lib/utils'
 import { getSession } from '#/lib/auth.functions'
 
 export const Route = createRootRoute({
@@ -43,17 +45,19 @@ export const Route = createRootRoute({
   }),
   shellComponent: RootDocument,
   component: RootLayout,
+  notFoundComponent: NotFoundPage,
 })
 
 function RootLayout() {
   const { session } = Route.useRouteContext()
+  const user = useCurrentUser(session)
   const matches = useMatches()
-  const isMinimalLayout = matches.some(
+  const isPublicProfileRoute = matches.some(
     (match) =>
       'layout' in match.staticData && match.staticData.layout === 'minimal',
   )
 
-  if (isMinimalLayout) {
+  if (isPublicProfileRoute && !user) {
     return (
       <main className="flex min-h-dvh w-full items-center justify-center">
         <Outlet />
@@ -61,18 +65,20 @@ function RootLayout() {
     )
   }
 
-  return <AppShell session={session} />
+  return <AppShell user={user} minimalMain={isPublicProfileRoute} />
 }
 
 function AppShell({
-  session,
+  user,
+  minimalMain,
 }: {
-  session: Awaited<ReturnType<typeof getSession>>
+  user: ReturnType<typeof useCurrentUser>
+  minimalMain: boolean
 }) {
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="h-18 shrink-0 border-b border-border bg-background">
-        <div className="container flex h-full max-w-5xl items-center justify-between">
+      <header className="sticky top-0 z-50 h-18 shrink-0 border-b border-border bg-background">
+        <div className="container flex h-full items-center justify-between">
           <Link
             to="/"
             className="text-lg font-semibold tracking-tight text-foreground"
@@ -81,18 +87,20 @@ function AppShell({
           </Link>
 
           <nav className="flex items-center gap-4 text-sm">
-            {session?.user ? (
+            {user ? (
               <UserMenu
-                name={session.user.name}
-                image={session.user.image}
-                username={session.user.username}
-                displayUsername={session.user.displayUsername}
+                name={user.name}
+                image={user.image}
+                username={user.username}
+                displayUsername={user.displayUsername}
               />
             ) : (
               <>
                 <Link
                   to="/login"
-                  className="font-medium text-muted-foreground hover:text-foreground"
+                  className={cn(
+                    buttonVariants({ variant: 'outline', size: 'sm' }),
+                  )}
                 >
                   Sign in
                 </Link>
@@ -108,7 +116,12 @@ function AppShell({
         </div>
       </header>
 
-      <main className="flex w-full flex-1 flex-col">
+      <main
+        className={cn(
+          'flex w-full flex-1 flex-col',
+          minimalMain && 'items-center',
+        )}
+      >
         <Outlet />
       </main>
     </div>

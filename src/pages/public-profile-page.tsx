@@ -1,20 +1,19 @@
-import { getRouteApi, Link, notFound } from '@tanstack/react-router'
+import { getRouteApi, notFound, useRouteContext } from '@tanstack/react-router'
 import { ExternalLink, User } from 'lucide-react'
 
 import { ProfileBanner } from '#/components/profile-banner'
 import { SocialIcon, getSocialPlatformTitle } from '#/components/social-icon'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { buttonVariants } from '@/components/ui/button'
+import { Avatar, AvatarFallback, AvatarImage } from '#/components/ui/avatar'
+import { buttonVariants } from '#/components/ui/button'
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card'
-import { cn } from '@/lib/utils'
+} from '#/components/ui/card'
+import { cn } from '#/lib/utils'
 import { getProfileByUsername } from '#/lib/profile.functions'
-import type { SocialPlatform } from '#/lib/social-url'
 import { getUserInitials } from '#/lib/user-initials'
 
 const routeApi = getRouteApi('/u/$username')
@@ -39,13 +38,21 @@ export const publicProfileRouteOptions = {
 
 export function PublicProfilePage() {
   const profile = routeApi.useLoaderData()
+  const { session } = useRouteContext({ from: '__root__' })
+  const isAuthenticated = Boolean(session?.user)
   const displayUsername =
     profile.user.displayUsername ?? profile.user.username ?? ''
   const gradientUsername = profile.user.username ?? displayUsername
   const initials = getUserInitials(profile.user.name)
+  const hasLinksSection = profile.socials.length > 0 || profile.links.length > 0
 
   return (
-    <section className="container flex max-w-lg flex-col items-center">
+    <section
+      className={cn(
+        'container flex max-w-lg flex-col items-center',
+        isAuthenticated && 'pt-8 pb-4',
+      )}
+    >
       <Card className="w-full overflow-hidden pt-0">
         <ProfileBanner
           bannerImage={profile.bannerImage}
@@ -69,64 +76,61 @@ export function PublicProfilePage() {
             <CardDescription>@{displayUsername}</CardDescription>
           ) : null}
           {profile.description ? (
-            <CardDescription className="mt-2 text-center leading-relaxed">
+            <p className="mt-2 text-center text-sm leading-relaxed text-muted-foreground">
               {profile.description}
-            </CardDescription>
+            </p>
           ) : null}
         </CardHeader>
 
-        <CardContent className="flex flex-col items-center gap-8">
-          {profile.socials.length > 0 ? (
-            <div className="flex flex-wrap justify-center gap-2">
-              {profile.socials.map((social, index) => {
-                const platform = social.platform as SocialPlatform
-                const title = getSocialPlatformTitle(platform)
+        {hasLinksSection ? (
+          <CardContent className="flex flex-col items-center gap-6">
+            {profile.socials.length > 0 ? (
+              <div className="flex flex-wrap justify-center gap-2">
+                {profile.socials.map((social) => {
+                  const title = getSocialPlatformTitle(social.platform)
 
-                return (
-                  <a
-                    key={`${social.platform}-${index}`}
-                    href={social.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label={title}
-                    title={title}
-                    className={cn(
-                      buttonVariants({ variant: 'outline', size: 'icon-lg' }),
-                    )}
-                  >
-                    <SocialIcon platform={platform} size={20} />
-                  </a>
-                )
-              })}
-            </div>
-          ) : null}
+                  return (
+                    <a
+                      key={`${social.platform}-${social.url}`}
+                      href={social.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label={title}
+                      title={title}
+                      className={cn(
+                        buttonVariants({ variant: 'outline', size: 'icon-lg' }),
+                      )}
+                    >
+                      <SocialIcon platform={social.platform} size={20} />
+                    </a>
+                  )
+                })}
+              </div>
+            ) : null}
 
-          {profile.links.length > 0 ? (
-            <ul className="flex w-full flex-col gap-3">
-              {profile.links.map((link, index) => (
-                <li key={`${link.title}-${index}`}>
-                  <a
-                    href={link.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className={cn(
-                      buttonVariants({ variant: 'secondary' }),
-                      'w-full',
-                    )}
-                  >
-                    {link.title}
-                    <ExternalLink data-icon="inline-end" />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </CardContent>
+            {profile.links.length > 0 ? (
+              <ul className="flex w-full flex-col gap-3">
+                {profile.links.map((link) => (
+                  <li key={`${link.title}-${link.url}`}>
+                    <a
+                      href={link.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={cn(
+                        buttonVariants({ variant: 'secondary' }),
+                        'w-full',
+                      )}
+                    >
+                      {link.title}
+                      <ExternalLink data-icon="inline-end" />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </CardContent>
+        ) : null}
       </Card>
-
-      <Link to="/" className={cn(buttonVariants({ variant: 'link' }), 'mt-6')}>
-        Make your own profile
-      </Link>
     </section>
   )
 }

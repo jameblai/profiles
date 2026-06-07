@@ -1,4 +1,4 @@
-import type { ImageKind } from '#/lib/r2-images'
+import type { ImageKind } from '#/lib/image-constants'
 
 const ENDPOINTS: Record<ImageKind, string> = {
   avatar: '/api/uploads/avatar',

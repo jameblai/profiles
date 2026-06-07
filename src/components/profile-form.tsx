@@ -1,39 +1,38 @@
 import { useForm } from '@tanstack/react-form'
-import { ChevronDown, ChevronUp, Link2, Plus, Trash2 } from 'lucide-react'
+import { Link2, Plus } from 'lucide-react'
+import { useRouter } from '@tanstack/react-router'
 import { useState } from 'react'
-import type { ReactNode } from 'react'
 
+import { FormAlert } from '#/components/form-alert'
+import { ProfileEditCard } from '#/components/profile-edit-card'
+import { ReorderActions } from '#/components/reorder-actions'
 import { SocialIcon } from '#/components/social-icon'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardFooter } from '@/components/ui/card'
+import { Button } from '#/components/ui/button'
 import {
   Field,
-  FieldDescription,
   FieldError,
   FieldGroup,
   FieldLabel,
-  FieldLegend,
-  FieldSet,
-} from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
-import { Textarea } from '@/components/ui/textarea'
+} from '#/components/ui/field'
+import { Input } from '#/components/ui/input'
+import { Textarea } from '#/components/ui/textarea'
 import { moveItem } from '#/lib/move-item'
 import { saveProfile } from '#/lib/profile.functions'
-import { profileFormSchema } from '#/lib/profile/schemas'
+import {
+  createEmptyProfileLink,
+  createEmptySocialLink,
+  profileFormSchema,
+} from '#/lib/profile/schemas'
 import type { ProfileFormValues } from '#/lib/profile/schemas'
 import { cleanSocialUrl, previewSocialPlatform } from '#/lib/social-url'
 
 type ProfileFormProps = {
   initialValues: ProfileFormValues
   isNewProfile: boolean
-  afterAbout?: ReactNode
 }
 
-export function ProfileForm({
-  initialValues,
-  isNewProfile,
-  afterAbout,
-}: ProfileFormProps) {
+export function ProfileForm({ initialValues, isNewProfile }: ProfileFormProps) {
+  const router = useRouter()
   const [serverError, setServerError] = useState<string | null>(null)
 
   const form = useForm({
@@ -46,6 +45,7 @@ export function ProfileForm({
 
       try {
         await saveProfile({ data: value })
+        await router.invalidate()
       } catch (error) {
         setServerError(
           error instanceof Error
@@ -58,58 +58,53 @@ export function ProfileForm({
 
   return (
     <form
+      className="contents"
       onSubmit={(event) => {
         event.preventDefault()
         void form.handleSubmit()
       }}
     >
-      <FieldGroup>
-        <form.Field
-          name="description"
-          children={(field) => {
-            const isInvalid =
-              field.state.meta.isTouched && !field.state.meta.isValid
+      <ProfileEditCard title="About" description="Tell people about yourself.">
+        <FieldGroup>
+          <form.Field name="description">
+            {(field) => {
+              const isInvalid =
+                field.state.meta.isTouched && !field.state.meta.isValid
 
-            return (
-              <Field data-invalid={isInvalid}>
-                <FieldLabel htmlFor="profile-description">About</FieldLabel>
-                <Textarea
-                  id="profile-description"
-                  name={field.name}
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(event) => field.handleChange(event.target.value)}
-                  aria-invalid={isInvalid}
-                  placeholder="Designer, developer, coffee enthusiast..."
-                  rows={4}
-                />
-                {isInvalid ? (
-                  <FieldError errors={field.state.meta.errors} />
-                ) : null}
-              </Field>
-            )
-          }}
-        />
+              return (
+                <Field data-invalid={isInvalid}>
+                  <Textarea
+                    id="profile-description"
+                    name={field.name}
+                    value={field.state.value}
+                    onBlur={field.handleBlur}
+                    onChange={(event) => field.handleChange(event.target.value)}
+                    aria-invalid={isInvalid}
+                    aria-label="About"
+                    placeholder="Designer, developer, coffee enthusiast..."
+                    rows={4}
+                  />
+                  {isInvalid ? (
+                    <FieldError errors={field.state.meta.errors} />
+                  ) : null}
+                </Field>
+              )
+            }}
+          </form.Field>
+        </FieldGroup>
+      </ProfileEditCard>
 
-        {afterAbout}
-
-        <FieldSet>
-          <FieldLegend>Social links</FieldLegend>
-          <FieldDescription>
-            Paste a link to Instagram, GitHub, X, or anywhere else you&apos;re
-            active.
-          </FieldDescription>
-
-          <form.Field
-            name="socials"
-            mode="array"
-            children={(field) => (
+      <ProfileEditCard
+        title="Social links"
+        description="Paste a link to Instagram, GitHub, X, or anywhere else you're active."
+      >
+        <FieldGroup>
+          <form.Field name="socials" mode="array">
+            {(field) => (
               <div className="flex flex-col gap-2">
-                {field.state.value.map((_, index) => (
-                  <form.Field
-                    key={index}
-                    name={`socials[${index}].url`}
-                    children={(urlField) => {
+                {field.state.value.map((social, index) => (
+                  <form.Field key={social.id} name={`socials[${index}].url`}>
+                    {(urlField) => {
                       const isInvalid =
                         urlField.state.meta.isTouched &&
                         !urlField.state.meta.isValid
@@ -151,43 +146,22 @@ export function ProfileForm({
                               aria-invalid={isInvalid}
                               placeholder="https://instagram.com/username"
                             />
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="icon-sm"
-                              disabled={index === 0}
-                              onClick={() =>
+                            <ReorderActions
+                              index={index}
+                              length={field.state.value.length}
+                              removeLabel="Remove social"
+                              onMoveUp={() =>
                                 field.handleChange(
                                   moveItem(field.state.value, index, 'up'),
                                 )
                               }
-                              aria-label="Move social up"
-                            >
-                              <ChevronUp />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="icon-sm"
-                              disabled={index === field.state.value.length - 1}
-                              onClick={() =>
+                              onMoveDown={() =>
                                 field.handleChange(
                                   moveItem(field.state.value, index, 'down'),
                                 )
                               }
-                              aria-label="Move social down"
-                            >
-                              <ChevronDown />
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="icon-sm"
-                              onClick={() => field.removeValue(index)}
-                              aria-label="Remove social"
-                            >
-                              <Trash2 />
-                            </Button>
+                              onRemove={() => field.removeValue(index)}
+                            />
                           </div>
                           {isInvalid ? (
                             <FieldError errors={urlField.state.meta.errors} />
@@ -195,157 +169,132 @@ export function ProfileForm({
                         </div>
                       )
                     }}
-                  />
+                  </form.Field>
                 ))}
 
                 <Button
                   type="button"
                   variant="outline"
                   className="w-full"
-                  onClick={() => field.pushValue({ url: '' })}
+                  onClick={() => field.pushValue(createEmptySocialLink())}
                 >
                   <Plus data-icon="inline-start" />
                   Add social link
                 </Button>
               </div>
             )}
-          />
-        </FieldSet>
+          </form.Field>
+        </FieldGroup>
+      </ProfileEditCard>
 
-        <FieldSet>
-          <FieldLegend>Links</FieldLegend>
-          <FieldDescription>
-            Add buttons to anything you want people to visit.
-          </FieldDescription>
-
-          <form.Field
-            name="links"
-            mode="array"
-            children={(field) => (
+      <ProfileEditCard
+        title="Links"
+        description="Add buttons to anything you want people to visit."
+      >
+        <FieldGroup>
+          <form.Field name="links" mode="array">
+            {(field) => (
               <div className="flex flex-col gap-4">
-                {field.state.value.map((_, index) => (
-                  <Card key={index}>
-                    <CardContent className="flex flex-col gap-3">
-                      <form.Field
-                        name={`links[${index}].title`}
-                        children={(titleField) => {
-                          const isInvalid =
-                            titleField.state.meta.isTouched &&
-                            !titleField.state.meta.isValid
+                {field.state.value.map((link, index) => (
+                  <div
+                    key={link.id}
+                    className="flex flex-col gap-3 border-b border-border pb-4 last:border-b-0 last:pb-0"
+                  >
+                    <form.Field name={`links[${index}].title`}>
+                      {(titleField) => {
+                        const isInvalid =
+                          titleField.state.meta.isTouched &&
+                          !titleField.state.meta.isValid
 
-                          return (
-                            <Field data-invalid={isInvalid}>
-                              <FieldLabel>Title</FieldLabel>
-                              <Input
-                                value={titleField.state.value}
-                                onBlur={titleField.handleBlur}
-                                onChange={(event) =>
-                                  titleField.handleChange(event.target.value)
-                                }
-                                aria-invalid={isInvalid}
-                                placeholder="My portfolio"
+                        return (
+                          <Field data-invalid={isInvalid}>
+                            <FieldLabel>Title</FieldLabel>
+                            <Input
+                              value={titleField.state.value}
+                              onBlur={titleField.handleBlur}
+                              onChange={(event) =>
+                                titleField.handleChange(event.target.value)
+                              }
+                              aria-invalid={isInvalid}
+                              placeholder="My portfolio"
+                            />
+                            {isInvalid ? (
+                              <FieldError
+                                errors={titleField.state.meta.errors}
                               />
-                              {isInvalid ? (
-                                <FieldError
-                                  errors={titleField.state.meta.errors}
-                                />
-                              ) : null}
-                            </Field>
-                          )
-                        }}
-                      />
+                            ) : null}
+                          </Field>
+                        )
+                      }}
+                    </form.Field>
 
-                      <form.Field
-                        name={`links[${index}].url`}
-                        children={(urlField) => {
-                          const isInvalid =
-                            urlField.state.meta.isTouched &&
-                            !urlField.state.meta.isValid
+                    <form.Field name={`links[${index}].url`}>
+                      {(urlField) => {
+                        const isInvalid =
+                          urlField.state.meta.isTouched &&
+                          !urlField.state.meta.isValid
 
-                          return (
-                            <Field data-invalid={isInvalid}>
-                              <FieldLabel>Link</FieldLabel>
-                              <Input
-                                type="url"
-                                value={urlField.state.value}
-                                onBlur={urlField.handleBlur}
-                                onChange={(event) =>
-                                  urlField.handleChange(event.target.value)
-                                }
-                                aria-invalid={isInvalid}
-                                placeholder="https://example.com"
-                              />
-                              {isInvalid ? (
-                                <FieldError
-                                  errors={urlField.state.meta.errors}
-                                />
-                              ) : null}
-                            </Field>
-                          )
-                        }}
-                      />
-                    </CardContent>
+                        return (
+                          <Field data-invalid={isInvalid}>
+                            <FieldLabel>Link</FieldLabel>
+                            <Input
+                              type="url"
+                              value={urlField.state.value}
+                              onBlur={urlField.handleBlur}
+                              onChange={(event) =>
+                                urlField.handleChange(event.target.value)
+                              }
+                              aria-invalid={isInvalid}
+                              placeholder="https://example.com"
+                            />
+                            {isInvalid ? (
+                              <FieldError errors={urlField.state.meta.errors} />
+                            ) : null}
+                          </Field>
+                        )
+                      }}
+                    </form.Field>
 
-                    <CardFooter className="justify-end gap-1">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon-sm"
-                        disabled={index === 0}
-                        onClick={() =>
+                    <div className="flex justify-end gap-1">
+                      <ReorderActions
+                        index={index}
+                        length={field.state.value.length}
+                        removeLabel="Remove link"
+                        onMoveUp={() =>
                           field.handleChange(
                             moveItem(field.state.value, index, 'up'),
                           )
                         }
-                        aria-label="Move link up"
-                      >
-                        <ChevronUp />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon-sm"
-                        disabled={index === field.state.value.length - 1}
-                        onClick={() =>
+                        onMoveDown={() =>
                           field.handleChange(
                             moveItem(field.state.value, index, 'down'),
                           )
                         }
-                        aria-label="Move link down"
-                      >
-                        <ChevronDown />
-                      </Button>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="icon-sm"
-                        onClick={() => field.removeValue(index)}
-                        aria-label="Remove link"
-                      >
-                        <Trash2 />
-                      </Button>
-                    </CardFooter>
-                  </Card>
+                        onRemove={() => field.removeValue(index)}
+                      />
+                    </div>
+                  </div>
                 ))}
 
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={() => field.pushValue({ title: '', url: '' })}
+                  onClick={() => field.pushValue(createEmptyProfileLink())}
                 >
                   <Plus data-icon="inline-start" />
                   Add link
                 </Button>
               </div>
             )}
-          />
-        </FieldSet>
+          </form.Field>
+        </FieldGroup>
+      </ProfileEditCard>
 
-        {serverError ? <FieldError>{serverError}</FieldError> : null}
+      <div className="flex flex-col gap-3">
+        {serverError ? <FormAlert message={serverError} /> : null}
 
-        <form.Subscribe
-          selector={(state) => state.isSubmitting}
-          children={(isSubmitting) => (
+        <form.Subscribe selector={(state) => state.isSubmitting}>
+          {(isSubmitting) => (
             <Button type="submit" disabled={isSubmitting}>
               {isSubmitting
                 ? 'Saving...'
@@ -354,8 +303,8 @@ export function ProfileForm({
                   : 'Save changes'}
             </Button>
           )}
-        />
-      </FieldGroup>
+        </form.Subscribe>
+      </div>
     </form>
   )
 }

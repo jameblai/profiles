@@ -104,8 +104,6 @@ export function useProfileImages({ sources }: UseProfileImagesOptions) {
     error,
     upload,
     remove,
-    isUploading: (kind: keyof ProfileImageUrls) => pending[kind] === 'upload',
-    isRemoving: (kind: keyof ProfileImageUrls) => pending[kind] === 'remove',
     isBusy: (kind: keyof ProfileImageUrls) => Boolean(pending[kind]),
   }
 }

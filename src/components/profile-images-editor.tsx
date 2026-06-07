@@ -9,19 +9,21 @@ import {
 import { useRef } from 'react'
 import type { RefObject } from 'react'
 
+import { FormAlert } from '#/components/form-alert'
 import { ProfileBanner } from '#/components/profile-banner'
 import { useProfileImages } from '#/hooks/use-profile-images'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
+import { Avatar, AvatarFallback, AvatarImage } from '#/components/ui/avatar'
+import { buttonVariants } from '#/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { FieldDescription, FieldLegend, FieldSet } from '@/components/ui/field'
+} from '#/components/ui/dropdown-menu'
 import type { ProfileImageUrls } from '#/lib/profile-image-api'
+import { IMAGE_ACCEPT } from '#/lib/image-constants'
 import { getUserInitials } from '#/lib/user-initials'
+import { cn } from '#/lib/utils'
 
 type ProfileImagesEditorProps = {
   username: string
@@ -48,11 +50,10 @@ function ImageActionMenu({
 }: ImageActionMenuProps) {
   if (!hasImage) {
     return (
-      <Button
+      <button
         type="button"
-        variant="secondary"
-        size="sm"
         disabled={busy}
+        className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }))}
         onClick={() => inputRef.current?.click()}
       >
         {busy ? (
@@ -61,7 +62,7 @@ function ImageActionMenu({
           <Camera data-icon="inline-start" />
         )}
         Add {displayName}
-      </Button>
+      </button>
     )
   }
 
@@ -69,7 +70,12 @@ function ImageActionMenu({
     <DropdownMenu>
       <DropdownMenuTrigger
         disabled={busy}
-        render={<Button variant="secondary" size="sm" />}
+        render={
+          <button
+            type="button"
+            className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }))}
+          />
+        }
       >
         {busy ? (
           <Loader2 className="animate-spin" data-icon="inline-start" />
@@ -113,12 +119,7 @@ export function ProfileImagesEditor({
   }
 
   return (
-    <FieldSet className="mb-8">
-      <FieldLegend>Photos</FieldLegend>
-      <FieldDescription>
-        Add a profile photo and cover image to personalize your profile.
-      </FieldDescription>
-
+    <div className="flex flex-col gap-3">
       <div className="relative overflow-hidden rounded-xl border">
         <ProfileBanner bannerImage={bannerUrl} username={username} />
 
@@ -126,7 +127,7 @@ export function ProfileImagesEditor({
           <input
             ref={bannerInputRef}
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
+            accept={IMAGE_ACCEPT}
             className="sr-only"
             onChange={(event) => {
               void upload('banner', event.target.files?.[0])
@@ -143,7 +144,7 @@ export function ProfileImagesEditor({
           />
         </div>
 
-        <div className="flex flex-col items-center gap-3 pb-6">
+        <div className="flex flex-col items-center gap-3 pb-4">
           <div className="-mt-12">
             <Avatar
               key={avatarUrl ?? 'fallback'}
@@ -159,7 +160,7 @@ export function ProfileImagesEditor({
           <input
             ref={avatarInputRef}
             type="file"
-            accept="image/jpeg,image/png,image/webp,image/gif"
+            accept={IMAGE_ACCEPT}
             className="sr-only"
             onChange={(event) => {
               void upload('avatar', event.target.files?.[0])
@@ -177,11 +178,7 @@ export function ProfileImagesEditor({
         </div>
       </div>
 
-      {error ? (
-        <p className="text-sm text-destructive" role="alert">
-          {error}
-        </p>
-      ) : null}
-    </FieldSet>
+      {error ? <FormAlert message={error} /> : null}
+    </div>
   )
 }

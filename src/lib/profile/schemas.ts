@@ -1,15 +1,20 @@
 import * as z from 'zod'
 
-import { parseSocialUrl } from '#/lib/social-url'
-
-const RESERVED_USERNAMES = new Set(['api', 'login', 'profile', 'signup', 'u'])
+import { generateId } from '#/lib/generate-id'
+import { parseSocialUrl, SOCIAL_PLATFORMS } from '#/lib/social-url'
+import {
+  RESERVED_USERNAMES,
+  USERNAME_MAX_LENGTH,
+  USERNAME_MIN_LENGTH,
+  USERNAME_PATTERN,
+} from '#/lib/username'
 
 export const usernameSchema = z
   .string()
-  .min(3, 'Username must be at least 3 characters.')
-  .max(30, 'Username must be at most 30 characters.')
+  .min(USERNAME_MIN_LENGTH, 'Username must be at least 3 characters.')
+  .max(USERNAME_MAX_LENGTH, 'Username must be at most 30 characters.')
   .regex(
-    /^[a-z0-9_-]+$/,
+    USERNAME_PATTERN,
     'Username can only contain lowercase letters, numbers, underscores, and hyphens.',
   )
   .refine(
@@ -22,6 +27,7 @@ export const usernameFormSchema = z.object({
 })
 
 export const profileSocialFormSchema = z.object({
+  id: z.string(),
   url: z.url('Enter a valid link.'),
 })
 
@@ -38,6 +44,7 @@ const profileSocialSchema = profileSocialFormSchema.refine(
 )
 
 export const profileLinkSchema = z.object({
+  id: z.string(),
   title: z.string().min(1, 'Title is required.').max(100),
   url: z.url('Enter a valid link.'),
 })
@@ -51,9 +58,19 @@ export const profileFormSchema = z.object({
 export const saveProfileSchema = profileFormSchema.transform((data) => ({
   description: data.description.trim() || undefined,
   socials: data.socials.map((social) => parseSocialUrl(social.url)),
-  links: data.links,
+  links: data.links.map(({ title, url }) => ({ title, url })),
 }))
+
+export const socialPlatformSchema = z.enum(SOCIAL_PLATFORMS)
 
 export type ProfileFormValues = z.infer<typeof profileFormSchema>
 export type ProfileSocialFormValues = z.infer<typeof profileSocialFormSchema>
 export type ProfileLinkValues = z.infer<typeof profileLinkSchema>
+
+export function createEmptySocialLink(): ProfileSocialFormValues {
+  return { id: generateId(), url: '' }
+}
+
+export function createEmptyProfileLink(): ProfileLinkValues {
+  return { id: generateId(), title: '', url: '' }
+}

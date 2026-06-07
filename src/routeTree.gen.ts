@@ -14,8 +14,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UUsernameRouteImport } from './routes/u/$username'
 import { Route as ProfileEditRouteImport } from './routes/profile/edit'
-import { Route as ApiUploadsBannerRouteImport } from './routes/api/uploads/banner'
-import { Route as ApiUploadsAvatarRouteImport } from './routes/api/uploads/avatar'
+import { Route as ApiUploadsKindRouteImport } from './routes/api/uploads/$kind'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiImagesUsersUserIdTypeRouteImport } from './routes/api/images/users/$userId/$type'
 
@@ -44,14 +43,9 @@ const ProfileEditRoute = ProfileEditRouteImport.update({
   path: '/profile/edit',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiUploadsBannerRoute = ApiUploadsBannerRouteImport.update({
-  id: '/api/uploads/banner',
-  path: '/api/uploads/banner',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiUploadsAvatarRoute = ApiUploadsAvatarRouteImport.update({
-  id: '/api/uploads/avatar',
-  path: '/api/uploads/avatar',
+const ApiUploadsKindRoute = ApiUploadsKindRouteImport.update({
+  id: '/api/uploads/$kind',
+  path: '/api/uploads/$kind',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -73,8 +67,7 @@ export interface FileRoutesByFullPath {
   '/profile/edit': typeof ProfileEditRoute
   '/u/$username': typeof UUsernameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/uploads/avatar': typeof ApiUploadsAvatarRoute
-  '/api/uploads/banner': typeof ApiUploadsBannerRoute
+  '/api/uploads/$kind': typeof ApiUploadsKindRoute
   '/api/images/users/$userId/$type': typeof ApiImagesUsersUserIdTypeRoute
 }
 export interface FileRoutesByTo {
@@ -84,8 +77,7 @@ export interface FileRoutesByTo {
   '/profile/edit': typeof ProfileEditRoute
   '/u/$username': typeof UUsernameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/uploads/avatar': typeof ApiUploadsAvatarRoute
-  '/api/uploads/banner': typeof ApiUploadsBannerRoute
+  '/api/uploads/$kind': typeof ApiUploadsKindRoute
   '/api/images/users/$userId/$type': typeof ApiImagesUsersUserIdTypeRoute
 }
 export interface FileRoutesById {
@@ -96,8 +88,7 @@ export interface FileRoutesById {
   '/profile/edit': typeof ProfileEditRoute
   '/u/$username': typeof UUsernameRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
-  '/api/uploads/avatar': typeof ApiUploadsAvatarRoute
-  '/api/uploads/banner': typeof ApiUploadsBannerRoute
+  '/api/uploads/$kind': typeof ApiUploadsKindRoute
   '/api/images/users/$userId/$type': typeof ApiImagesUsersUserIdTypeRoute
 }
 export interface FileRouteTypes {
@@ -109,8 +100,7 @@ export interface FileRouteTypes {
     | '/profile/edit'
     | '/u/$username'
     | '/api/auth/$'
-    | '/api/uploads/avatar'
-    | '/api/uploads/banner'
+    | '/api/uploads/$kind'
     | '/api/images/users/$userId/$type'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -120,8 +110,7 @@ export interface FileRouteTypes {
     | '/profile/edit'
     | '/u/$username'
     | '/api/auth/$'
-    | '/api/uploads/avatar'
-    | '/api/uploads/banner'
+    | '/api/uploads/$kind'
     | '/api/images/users/$userId/$type'
   id:
     | '__root__'
@@ -131,8 +120,7 @@ export interface FileRouteTypes {
     | '/profile/edit'
     | '/u/$username'
     | '/api/auth/$'
-    | '/api/uploads/avatar'
-    | '/api/uploads/banner'
+    | '/api/uploads/$kind'
     | '/api/images/users/$userId/$type'
   fileRoutesById: FileRoutesById
 }
@@ -143,8 +131,7 @@ export interface RootRouteChildren {
   ProfileEditRoute: typeof ProfileEditRoute
   UUsernameRoute: typeof UUsernameRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
-  ApiUploadsAvatarRoute: typeof ApiUploadsAvatarRoute
-  ApiUploadsBannerRoute: typeof ApiUploadsBannerRoute
+  ApiUploadsKindRoute: typeof ApiUploadsKindRoute
   ApiImagesUsersUserIdTypeRoute: typeof ApiImagesUsersUserIdTypeRoute
 }
 
@@ -185,18 +172,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileEditRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/uploads/banner': {
-      id: '/api/uploads/banner'
-      path: '/api/uploads/banner'
-      fullPath: '/api/uploads/banner'
-      preLoaderRoute: typeof ApiUploadsBannerRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/uploads/avatar': {
-      id: '/api/uploads/avatar'
-      path: '/api/uploads/avatar'
-      fullPath: '/api/uploads/avatar'
-      preLoaderRoute: typeof ApiUploadsAvatarRouteImport
+    '/api/uploads/$kind': {
+      id: '/api/uploads/$kind'
+      path: '/api/uploads/$kind'
+      fullPath: '/api/uploads/$kind'
+      preLoaderRoute: typeof ApiUploadsKindRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
@@ -223,8 +203,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileEditRoute: ProfileEditRoute,
   UUsernameRoute: UUsernameRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
-  ApiUploadsAvatarRoute: ApiUploadsAvatarRoute,
-  ApiUploadsBannerRoute: ApiUploadsBannerRoute,
+  ApiUploadsKindRoute: ApiUploadsKindRoute,
   ApiImagesUsersUserIdTypeRoute: ApiImagesUsersUserIdTypeRoute,
 }
 export const routeTree = rootRouteImport

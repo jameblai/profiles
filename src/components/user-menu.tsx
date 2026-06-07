@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { ExternalLink, LogOut, Pencil, User } from 'lucide-react'
 
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Avatar, AvatarFallback, AvatarImage } from '#/components/ui/avatar'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,10 +10,10 @@ import {
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+} from '#/components/ui/dropdown-menu'
 import { authClient } from '#/lib/auth-client'
 import { getUserInitials } from '#/lib/user-initials'
-import { cn } from '@/lib/utils'
+import { cn } from '#/lib/utils'
 
 type UserMenuProps = {
   name: string
@@ -41,21 +41,29 @@ export function UserMenu({
       <DropdownMenuTrigger
         aria-label={`${name} account menu`}
         render={
-          <Avatar
-            key={image ?? 'fallback'}
+          <button
+            type="button"
             className={cn(
-              'size-10 cursor-pointer border border-border bg-background shadow-none transition-all after:hidden',
-              'hover:bg-muted dark:border-input dark:bg-input/30 dark:hover:bg-input/50',
-              'outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50',
+              'inline-flex size-10 shrink-0 rounded-full border-0 bg-transparent p-0 shadow-none outline-none',
+              'cursor-pointer transition-all',
+              'hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50',
               'aria-expanded:bg-muted dark:aria-expanded:bg-input/50',
             )}
           />
         }
       >
-        {image ? <AvatarImage src={image} alt="" /> : null}
-        <AvatarFallback className="text-sm">
-          {initials ? initials : <User className="size-4" aria-hidden />}
-        </AvatarFallback>
+        <Avatar
+          key={image ?? 'fallback'}
+          className={cn(
+            'size-10 border border-border bg-background shadow-none after:hidden',
+            'dark:border-input dark:bg-input/30',
+          )}
+        >
+          {image ? <AvatarImage src={image} alt="" /> : null}
+          <AvatarFallback className="text-sm">
+            {initials ? initials : <User className="size-4" aria-hidden />}
+          </AvatarFallback>
+        </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>

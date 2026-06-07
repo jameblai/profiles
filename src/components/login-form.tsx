@@ -3,14 +3,10 @@ import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import * as z from 'zod'
 
-import { Button } from '@/components/ui/button'
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-} from '@/components/ui/field'
-import { Input } from '@/components/ui/input'
+import { FormAlert } from '#/components/form-alert'
+import { FormTextField } from '#/components/form-text-field'
+import { Button } from '#/components/ui/button'
+import { FieldGroup } from '#/components/ui/field'
 import { authClient } from '#/lib/auth-client'
 
 const loginSchema = z.object({
@@ -52,70 +48,39 @@ export function LoginForm() {
       }}
     >
       <FieldGroup>
-        <form.Field
-          name="email"
-          children={(field) => {
-            const isInvalid =
-              field.state.meta.isTouched && !field.state.meta.isValid
+        <form.Field name="email">
+          {(field) => (
+            <FormTextField
+              field={field}
+              id="login-email"
+              label="Email"
+              type="email"
+              autoComplete="email"
+            />
+          )}
+        </form.Field>
 
-            return (
-              <Field data-invalid={isInvalid}>
-                <FieldLabel htmlFor="login-email">Email</FieldLabel>
-                <Input
-                  id="login-email"
-                  name={field.name}
-                  type="email"
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(event) => field.handleChange(event.target.value)}
-                  aria-invalid={isInvalid}
-                  autoComplete="email"
-                />
-                {isInvalid ? (
-                  <FieldError errors={field.state.meta.errors} />
-                ) : null}
-              </Field>
-            )
-          }}
-        />
+        <form.Field name="password">
+          {(field) => (
+            <FormTextField
+              field={field}
+              id="login-password"
+              label="Password"
+              type="password"
+              autoComplete="current-password"
+            />
+          )}
+        </form.Field>
 
-        <form.Field
-          name="password"
-          children={(field) => {
-            const isInvalid =
-              field.state.meta.isTouched && !field.state.meta.isValid
+        {serverError ? <FormAlert message={serverError} /> : null}
 
-            return (
-              <Field data-invalid={isInvalid}>
-                <FieldLabel htmlFor="login-password">Password</FieldLabel>
-                <Input
-                  id="login-password"
-                  name={field.name}
-                  type="password"
-                  value={field.state.value}
-                  onBlur={field.handleBlur}
-                  onChange={(event) => field.handleChange(event.target.value)}
-                  aria-invalid={isInvalid}
-                  autoComplete="current-password"
-                />
-                {isInvalid ? (
-                  <FieldError errors={field.state.meta.errors} />
-                ) : null}
-              </Field>
-            )
-          }}
-        />
-
-        {serverError ? <FieldError>{serverError}</FieldError> : null}
-
-        <form.Subscribe
-          selector={(state) => state.isSubmitting}
-          children={(isSubmitting) => (
+        <form.Subscribe selector={(state) => state.isSubmitting}>
+          {(isSubmitting) => (
             <Button type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? 'Signing in...' : 'Sign in'}
             </Button>
           )}
-        />
+        </form.Subscribe>
       </FieldGroup>
     </form>
   )

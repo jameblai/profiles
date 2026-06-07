@@ -6,6 +6,12 @@ import { tanstackStartCookies } from 'better-auth/tanstack-start'
 
 import { createDb } from '#/db'
 import * as schema from '#/db/schema'
+import {
+  RESERVED_USERNAMES,
+  USERNAME_MAX_LENGTH,
+  USERNAME_MIN_LENGTH,
+  USERNAME_PATTERN,
+} from '#/lib/username'
 
 export function createAuth(baseURL: string) {
   const db = createDb()
@@ -27,9 +33,10 @@ export function createAuth(baseURL: string) {
     },
     plugins: [
       username({
-        minUsernameLength: 3,
-        maxUsernameLength: 30,
-        usernameValidator: (value) => /^[a-z0-9_-]+$/.test(value),
+        minUsernameLength: USERNAME_MIN_LENGTH,
+        maxUsernameLength: USERNAME_MAX_LENGTH,
+        usernameValidator: (value) =>
+          USERNAME_PATTERN.test(value) && !RESERVED_USERNAMES.has(value),
       }),
       tanstackStartCookies(),
     ],

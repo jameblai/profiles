@@ -1,4 +1,5 @@
 import {
+  SiDiscord,
   SiFacebook,
   SiGithub,
   SiInstagram,
@@ -11,7 +12,7 @@ import {
 import { Linkedin } from 'lucide-react'
 import type { ComponentType, SVGProps } from 'react'
 
-import { cn } from '@/lib/utils'
+import { cn } from '#/lib/utils'
 import type { SocialPlatform } from '#/lib/social-url'
 
 type SimpleIconComponent = ComponentType<
@@ -31,6 +32,7 @@ const PLATFORM_ICONS: Record<
   facebook: { Icon: SiFacebook, title: 'Facebook' },
   twitch: { Icon: SiTwitch, title: 'Twitch' },
   threads: { Icon: SiThreads, title: 'Threads' },
+  discord: { Icon: SiDiscord, title: 'Discord' },
 }
 
 type SocialIconProps = {

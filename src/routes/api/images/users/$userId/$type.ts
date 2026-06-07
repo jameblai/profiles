@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 
+import type { ImageKind } from '#/lib/image-constants'
 import { getUserImage } from '#/lib/r2-images'
-import type { ImageKind } from '#/lib/r2-images'
 
 const IMAGE_KINDS = new Set<ImageKind>(['avatar', 'banner'])
 

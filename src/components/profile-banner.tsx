@@ -1,8 +1,5 @@
-import { useEffect, useState } from 'react'
-
 import { generateGradient } from '#/lib/gradient'
-import type { ProfileGradient } from '#/lib/gradient'
-import { cn } from '@/lib/utils'
+import { cn } from '#/lib/utils'
 
 type ProfileBannerProps = {
   bannerImage: string | null
@@ -15,16 +12,6 @@ export function ProfileBanner({
   username,
   className,
 }: ProfileBannerProps) {
-  const [gradient, setGradient] = useState<ProfileGradient | null>(null)
-
-  useEffect(() => {
-    if (bannerImage) {
-      return
-    }
-
-    void generateGradient(username).then(setGradient)
-  }, [bannerImage, username])
-
   if (bannerImage) {
     return (
       <div
@@ -38,14 +25,7 @@ export function ProfileBanner({
     )
   }
 
-  if (!gradient) {
-    return (
-      <div
-        className={cn('h-36 w-full animate-pulse bg-muted', className)}
-        aria-hidden
-      />
-    )
-  }
+  const gradient = generateGradient(username)
 
   return (
     <div
