@@ -11,7 +11,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '#/components/ui/dropdown-menu'
-import { authClient } from '#/lib/auth-client'
 import { getUserInitials } from '#/lib/user-initials'
 import { cn } from '#/lib/utils'
 
@@ -32,6 +31,8 @@ export function UserMenu({
   const initials = getUserInitials(name)
 
   async function handleSignOut() {
+    const { authClient } = await import('#/lib/auth-client')
+
     await authClient.signOut()
     window.location.href = '/'
   }

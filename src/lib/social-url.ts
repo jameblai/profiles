@@ -101,6 +101,25 @@ export function cleanSocialUrl(input: string): string {
   return parsed.toString()
 }
 
+export function normalizeHttpUrl(input: string): string {
+  const parsed = new URL(input.trim())
+
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    throw new Error('URL must use http or https.')
+  }
+
+  return parsed.toString()
+}
+
+export function isHttpUrl(input: string): boolean {
+  try {
+    normalizeHttpUrl(input)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function parseSocialUrl(input: string): {
   platform: SocialPlatform
   url: string

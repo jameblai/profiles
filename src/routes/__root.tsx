@@ -13,10 +13,16 @@ import appCss from '../styles.css?url'
 
 import { UserMenu } from '#/components/user-menu'
 import { buttonVariants } from '#/components/ui/button'
-import { useCurrentUser } from '#/hooks/use-current-user'
 import { NotFoundPage } from '#/pages/not-found-page'
 import { cn } from '#/lib/utils'
 import { getSession } from '#/lib/auth.functions'
+
+type ShellUser = {
+  name: string
+  image?: string | null
+  username?: string | null
+  displayUsername?: string | null
+}
 
 export const Route = createRootRoute({
   beforeLoad: async () => {
@@ -50,7 +56,7 @@ export const Route = createRootRoute({
 
 function RootLayout() {
   const { session } = Route.useRouteContext()
-  const user = useCurrentUser(session)
+  const user = session?.user
   const matches = useMatches()
   const isPublicProfileRoute = matches.some(
     (match) =>
@@ -72,7 +78,7 @@ function AppShell({
   user,
   minimalMain,
 }: {
-  user: ReturnType<typeof useCurrentUser>
+  user: ShellUser | null | undefined
   minimalMain: boolean
 }) {
   return (

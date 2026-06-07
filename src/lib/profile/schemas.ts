@@ -1,7 +1,12 @@
 import * as z from 'zod'
 
 import { generateId } from '#/lib/generate-id'
-import { parseSocialUrl, SOCIAL_PLATFORMS } from '#/lib/social-url'
+import {
+  isHttpUrl,
+  normalizeHttpUrl,
+  parseSocialUrl,
+  SOCIAL_PLATFORMS,
+} from '#/lib/social-url'
 import {
   RESERVED_USERNAMES,
   USERNAME_MAX_LENGTH,
@@ -46,7 +51,9 @@ const profileSocialSchema = profileSocialFormSchema.refine(
 export const profileLinkSchema = z.object({
   id: z.string(),
   title: z.string().min(1, 'Title is required.').max(100),
-  url: z.url('Enter a valid link.'),
+  url: z
+    .url('Enter a valid link.')
+    .refine(isHttpUrl, 'Enter an HTTP or HTTPS link.'),
 })
 
 export const profileFormSchema = z.object({
@@ -58,7 +65,10 @@ export const profileFormSchema = z.object({
 export const saveProfileSchema = profileFormSchema.transform((data) => ({
   description: data.description.trim() || undefined,
   socials: data.socials.map((social) => parseSocialUrl(social.url)),
-  links: data.links.map(({ title, url }) => ({ title, url })),
+  links: data.links.map(({ title, url }) => ({
+    title: title.trim(),
+    url: normalizeHttpUrl(url),
+  })),
 }))
 
 export const socialPlatformSchema = z.enum(SOCIAL_PLATFORMS)

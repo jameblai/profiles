@@ -1,6 +1,24 @@
-import { createFileRoute } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  lazyRouteComponent,
+  redirect,
+} from '@tanstack/react-router'
 
-import { profileEditRouteOptions } from '#/pages/profile-edit-page'
+import { getMyProfile } from '#/lib/profile.functions'
 
-// Route implementation lives in src/pages/profile-edit-page.tsx
-export const Route = createFileRoute('/profile/edit')(profileEditRouteOptions)
+export const Route = createFileRoute('/profile/edit')({
+  beforeLoad: ({
+    context,
+  }: {
+    context: { session: { user?: unknown } | null }
+  }) => {
+    if (!context.session?.user) {
+      throw redirect({ to: '/login' })
+    }
+  },
+  loader: async () => getMyProfile(),
+  component: lazyRouteComponent(
+    () => import('#/pages/profile-edit-page'),
+    'ProfileEditPage',
+  ),
+})

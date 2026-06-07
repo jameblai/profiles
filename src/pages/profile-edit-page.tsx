@@ -1,29 +1,14 @@
-import { getRouteApi, redirect } from '@tanstack/react-router'
+import { getRouteApi } from '@tanstack/react-router'
 
 import { ProfileEditCard } from '#/components/profile-edit-card'
 import { ProfileForm } from '#/components/profile-form'
 import { ProfileImagesEditor } from '#/components/profile-images-editor'
 import { UsernameForm } from '#/components/username-form'
 import { generateId } from '#/lib/generate-id'
-import { getMyProfile } from '#/lib/profile.functions'
 import { socialPlatformSchema } from '#/lib/profile/schemas'
 import { legacySocialValueToUrl } from '#/lib/social-url'
 
 const routeApi = getRouteApi('/profile/edit')
-
-export const profileEditRouteOptions = {
-  beforeLoad: ({
-    context,
-  }: {
-    context: { session: { user?: unknown } | null }
-  }) => {
-    if (!context.session?.user) {
-      throw redirect({ to: '/login' })
-    }
-  },
-  loader: async () => getMyProfile(),
-  component: ProfileEditPage,
-}
 
 export function ProfileEditPage() {
   const { profile, user } = routeApi.useLoaderData()

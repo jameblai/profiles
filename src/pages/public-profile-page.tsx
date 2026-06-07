@@ -1,4 +1,4 @@
-import { getRouteApi, notFound, useRouteContext } from '@tanstack/react-router'
+import { getRouteApi, useRouteContext } from '@tanstack/react-router'
 import { ExternalLink, User } from 'lucide-react'
 
 import { ProfileBanner } from '#/components/profile-banner'
@@ -13,28 +13,9 @@ import {
   CardTitle,
 } from '#/components/ui/card'
 import { cn } from '#/lib/utils'
-import { getProfileByUsername } from '#/lib/profile.functions'
 import { getUserInitials } from '#/lib/user-initials'
 
 const routeApi = getRouteApi('/u/$username')
-
-export const publicProfileRouteOptions = {
-  staticData: {
-    layout: 'minimal',
-  },
-  loader: async ({ params }: { params: { username: string } }) => {
-    const profile = await getProfileByUsername({
-      data: { username: params.username },
-    })
-
-    if (!profile) {
-      throw notFound()
-    }
-
-    return profile
-  },
-  component: PublicProfilePage,
-}
 
 export function PublicProfilePage() {
   const profile = routeApi.useLoaderData()

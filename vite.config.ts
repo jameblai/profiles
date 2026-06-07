@@ -7,6 +7,8 @@ import viteReact from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { cloudflare } from '@cloudflare/vite-plugin'
 
+const isTestRun = process.argv.some((arg) => arg.includes('test'))
+
 const config = defineConfig({
   lint: {
     plugins: ['oxc', 'typescript', 'unicorn', 'react', 'import'],
@@ -255,9 +257,9 @@ const config = defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: [
     devtools(),
-    cloudflare({ viteEnvironment: { name: 'ssr' } }),
+    !isTestRun && cloudflare({ viteEnvironment: { name: 'ssr' } }),
     tailwindcss(),
-    tanstackStart(),
+    !isTestRun && tanstackStart(),
     viteReact(),
   ],
 })

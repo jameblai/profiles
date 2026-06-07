@@ -7,6 +7,8 @@ import { profileLinks, profileSocials, profiles, user } from '#/db/schema'
 import { requireSessionFromServer } from '#/lib/auth-session'
 import { saveProfileSchema, socialPlatformSchema } from '#/lib/profile/schemas'
 
+type SaveProfileData = z.infer<typeof saveProfileSchema>
+
 const usernameParamSchema = z.object({
   username: z.string().min(1),
 })
@@ -82,6 +84,104 @@ function mapPublicProfile(
   }
 }
 
+function toSocialRows(profileId: number, socials: SaveProfileData['socials']) {
+  return socials.map((social, index) => ({
+    profileId,
+    platform: social.platform,
+    value: social.url,
+    sortOrder: index,
+  }))
+}
+
+function toLinkRows(profileId: number, links: SaveProfileData['links']) {
+  return links.map((link, index) => ({
+    profileId,
+    title: link.title,
+    url: link.url,
+    sortOrder: index,
+  }))
+}
+
+async function insertProfileCollections(
+  db: ReturnType<typeof createDb>,
+  profileId: number,
+  data: SaveProfileData,
+) {
+  const socialRows = toSocialRows(profileId, data.socials)
+  const linkRows = toLinkRows(profileId, data.links)
+
+  if (socialRows.length > 0 && linkRows.length > 0) {
+    await db.batch([
+      db.insert(profileSocials).values(socialRows),
+      db.insert(profileLinks).values(linkRows),
+    ])
+    return
+  }
+
+  if (socialRows.length > 0) {
+    await db.insert(profileSocials).values(socialRows)
+  }
+
+  if (linkRows.length > 0) {
+    await db.insert(profileLinks).values(linkRows)
+  }
+}
+
+async function replaceProfileCollections(
+  db: ReturnType<typeof createDb>,
+  profileId: number,
+  data: SaveProfileData,
+) {
+  const socialRows = toSocialRows(profileId, data.socials)
+  const linkRows = toLinkRows(profileId, data.links)
+  const updateProfile = db
+    .update(profiles)
+    .set({
+      bio: data.description ?? null,
+      updatedAt: new Date(),
+    })
+    .where(eq(profiles.id, profileId))
+  const deleteSocials = db
+    .delete(profileSocials)
+    .where(eq(profileSocials.profileId, profileId))
+  const deleteLinks = db
+    .delete(profileLinks)
+    .where(eq(profileLinks.profileId, profileId))
+
+  if (socialRows.length > 0 && linkRows.length > 0) {
+    await db.batch([
+      updateProfile,
+      deleteSocials,
+      deleteLinks,
+      db.insert(profileSocials).values(socialRows),
+      db.insert(profileLinks).values(linkRows),
+    ])
+    return
+  }
+
+  if (socialRows.length > 0) {
+    await db.batch([
+      updateProfile,
+      deleteSocials,
+      deleteLinks,
+      db.insert(profileSocials).values(socialRows),
+    ])
+    return
+  }
+
+  if (linkRows.length > 0) {
+    await db.batch([
+      updateProfile,
+      deleteSocials,
+      deleteLinks,
+      db.insert(profileLinks).values(linkRows),
+    ])
+    return
+  }
+
+  await db.batch([updateProfile, deleteSocials, deleteLinks])
+}
+
 export const getMyProfile = createServerFn({ method: 'GET' }).handler(
   async () => {
     const session = await requireSessionFromServer()
@@ -125,60 +225,7 @@ export const saveProfile = createServerFn({ method: 'POST' })
     })
 
     if (existingProfile) {
-      const profileId = existingProfile.id
-
-      await db.batch([
-        db
-          .update(profiles)
-          .set({
-            bio: data.description ?? null,
-            updatedAt: new Date(),
-          })
-          .where(eq(profiles.id, profileId)),
-        db
-          .delete(profileSocials)
-          .where(eq(profileSocials.profileId, profileId)),
-        db.delete(profileLinks).where(eq(profileLinks.profileId, profileId)),
-      ])
-
-      if (data.socials.length > 0 && data.links.length > 0) {
-        await db.batch([
-          db.insert(profileSocials).values(
-            data.socials.map((social, index) => ({
-              profileId,
-              platform: social.platform,
-              value: social.url,
-              sortOrder: index,
-            })),
-          ),
-          db.insert(profileLinks).values(
-            data.links.map((link, index) => ({
-              profileId,
-              title: link.title.trim(),
-              url: link.url.trim(),
-              sortOrder: index,
-            })),
-          ),
-        ])
-      } else if (data.socials.length > 0) {
-        await db.insert(profileSocials).values(
-          data.socials.map((social, index) => ({
-            profileId,
-            platform: social.platform,
-            value: social.url,
-            sortOrder: index,
-          })),
-        )
-      } else if (data.links.length > 0) {
-        await db.insert(profileLinks).values(
-          data.links.map((link, index) => ({
-            profileId,
-            title: link.title.trim(),
-            url: link.url.trim(),
-            sortOrder: index,
-          })),
-        )
-      }
+      await replaceProfileCollections(db, existingProfile.id, data)
     } else {
       const [createdProfile] = await db
         .insert(profiles)
@@ -190,44 +237,7 @@ export const saveProfile = createServerFn({ method: 'POST' })
 
       const profileId = createdProfile.id
 
-      if (data.socials.length > 0 && data.links.length > 0) {
-        await db.batch([
-          db.insert(profileSocials).values(
-            data.socials.map((social, index) => ({
-              profileId,
-              platform: social.platform,
-              value: social.url,
-              sortOrder: index,
-            })),
-          ),
-          db.insert(profileLinks).values(
-            data.links.map((link, index) => ({
-              profileId,
-              title: link.title.trim(),
-              url: link.url.trim(),
-              sortOrder: index,
-            })),
-          ),
-        ])
-      } else if (data.socials.length > 0) {
-        await db.insert(profileSocials).values(
-          data.socials.map((social, index) => ({
-            profileId,
-            platform: social.platform,
-            value: social.url,
-            sortOrder: index,
-          })),
-        )
-      } else if (data.links.length > 0) {
-        await db.insert(profileLinks).values(
-          data.links.map((link, index) => ({
-            profileId,
-            title: link.title.trim(),
-            url: link.url.trim(),
-            sortOrder: index,
-          })),
-        )
-      }
+      await insertProfileCollections(db, profileId, data)
     }
 
     return getProfileBundleByUserId(session.user.id)
